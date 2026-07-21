@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bible Image Flow</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">🍌</div>
+        <div>
+          <div class="brand-title">Image Flow</div>
+          <div class="brand-sub">Nano Banana batch</div>
+        </div>
+      </div>
+
+      <nav class="steps" id="steps">
+        <button class="step" data-step="1"><span class="dot">1</span> Chủ đề & cấu hình</button>
+        <button class="step" data-step="2"><span class="dot">2</span> Kịch bản</button>
+        <button class="step" data-step="3"><span class="dot">3</span> Prompt ảnh</button>
+        <button class="step" data-step="4"><span class="dot">4</span> Tạo ảnh (Flow)</button>
+        <button class="step" data-step="5"><span class="dot">5</span> Ghép video</button>
+      </nav>
+
+      <button class="settings-btn" id="openSettings">⚙️ Cài đặt API</button>
+      <div class="key-status" id="keyStatus">● Chưa có API key</div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- STEP 1 -->
+      <section class="panel active" data-panel="1">
+        <h1>Bước 1 — Chủ đề & cấu hình</h1>
+        <p class="muted">Nhập chủ đề, tool sẽ tự sinh kịch bản → prompt ảnh → tạo ảnh hàng loạt.</p>
+
+        <label class="field">
+          <span>Niche / Style kênh</span>
+          <select id="niche"></select>
+        </label>
+
+        <label class="field">
+          <span>Chủ đề video <small class="muted">(hoặc nhập từ khoá rồi bấm 🎲 để random)</small></span>
+          <textarea id="topic" rows="2" placeholder="VD: Every time God said 'Fear Not' in the Bible — hoặc từ khoá: fear, faith…"></textarea>
+        </label>
+        <div class="actions inline" style="margin-top:-6px">
+          <button class="btn ghost" id="randomTopic">🎲 Random chủ đề từ từ khoá</button>
+        </div>
+
+        <div class="grid-3">
+          <label class="field">
+            <span>Độ dài (phút)</span>
+            <select id="length"><option>20</option><option selected>25</option><option>30</option></select>
+          </label>
+          <label class="field">
+            <span>Tone</span>
+            <select id="tone">
+              <option value="reverent-conversational" selected>Reverent-conversational</option>
+              <option value="reverent">Reverent</option>
+              <option value="conversational">Conversational</option>
+              <option value="dramatic">Dramatic</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Tổng số ảnh (5–200)</span>
+            <input id="total" type="number" min="1" max="200" value="30" />
+          </label>
+        </div>
+
+        <div class="grid-3">
+          <label class="field">
+            <span>Phân bổ 6 parts</span>
+            <select id="mode">
+              <option value="AUTO" selected>AUTO (12/25/5/24/26/8)</option>
+              <option value="EVEN">EVEN (chia đều)</option>
+              <option value="CLIMAX">CLIMAX-FOCUSED</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Loại scene</span>
+            <select id="sceneType">
+              <option selected>MIXED</option><option>NARRATIVE</option><option>EXPLAINER</option><option>EMOTIONAL</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Text labels trong ảnh</span>
+            <select id="textLabels">
+              <option value="NO" selected>NO</option>
+              <option value="YES BIBLE VERSES">Bible verses</option>
+              <option value="YES CONCEPTS">Concepts</option>
+              <option value="YES CHARACTER NAMES">Character names</option>
+              <option value="MIXED">Mixed</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="consistency" checked />
+          <span>Giữ nhân vật nhất quán (dùng ảnh #1 làm reference cho các ảnh sau)</span>
+        </label>
+
+        <div class="actions">
+          <button class="btn primary" id="genScript">Tạo kịch bản →</button>
+        </div>
+
+        <div class="aio-box">
+          <div class="vb-head">
+            <h3>🎬 ALL-IN-ONE (A→Z) — làm cả loạt video tự động</h3>
+            <span id="aioConn" class="vb-status"></span>
+          </div>
+          <p class="muted" style="font-size:12px;margin:2px 0 10px">
+            Mỗi dòng = 1 video. Tool tự chạy: kịch bản → prompt → ảnh (Flow) → giọng đọc → ghép video, kèm xuất <b>Thumbnail</b> + <b>SEO</b>. Mỗi video 1 thư mục riêng.
+          </p>
+          <div class="grid-3">
+            <label class="field">
+              <span>Số video</span>
+              <input id="aioCount" type="number" min="1" max="50" value="3" />
+            </label>
+            <label class="field" style="grid-column: span 2">
+              <span>Chủ đề/từ khoá (mỗi dòng 1 video — để trống = tự random từ ô "Chủ đề video")</span>
+              <textarea id="aioTopics" rows="3" placeholder="VD:\nfear in the Bible\nDavid and Goliath\nThe prodigal son"></textarea>
+            </label>
+          </div>
+          <div class="actions inline" style="flex-wrap:wrap;gap:16px">
+            <label class="check"><input type="checkbox" id="aioImages" checked /> <span>Tạo ảnh (Flow)</span></label>
+            <label class="check"><input type="checkbox" id="aioVideo" checked /> <span>Ghép video</span></label>
+            <label class="check"><input type="checkbox" id="aioThumb" checked /> <span>Xuất Thumbnail</span></label>
+            <label class="check"><input type="checkbox" id="aioSeo" checked /> <span>Xuất SEO</span></label>
+          </div>
+          <div class="actions inline">
+            <button class="btn ghost" id="aioPickDir">📁 Thư mục gốc</button>
+            <button class="btn primary" id="aioRun" style="font-size:15px;padding:12px 22px">🚀 Chạy tất cả A→Z</button>
+            <button class="btn danger" id="aioStop" disabled>■ Dừng</button>
+            <div class="progress-wrap" style="flex:1">
+              <div class="progress"><div class="progress-fill" id="aioFill"></div></div>
+              <span id="aioText">0 / 0</span>
+            </div>
+          </div>
+          <div id="aioDir" class="muted" style="font-size:12px;margin-top:6px"></div>
+          <div id="aioLog" class="auto-log"></div>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="panel" data-panel="2">
+        <h1>Bước 2 — Kịch bản</h1>
+        <p class="muted">Kịch bản voiceover sạch (tiếng Anh). Có thể sửa trực tiếp trước khi sinh prompt.</p>
+        <input id="scriptTitle" class="title-input" placeholder="Tiêu đề" />
+        <textarea id="scriptBody" class="script-area" placeholder="Kịch bản sẽ hiện ở đây..."></textarea>
+        <div class="actions">
+          <button class="btn ghost" data-goto="1">← Quay lại</button>
+          <button class="btn ghost" id="regenScript">↻ Tạo lại</button>
+          <button class="btn primary" id="genPrompts">Sinh prompt ảnh →</button>
+        </div>
+
+        <div class="voice-box">
+          <div class="vb-head">
+            <h3>🔊 Giọng đọc (VoiceBox)</h3>
+            <span class="vb-status" id="vbStatus">● Đang kiểm tra…</span>
+          </div>
+          <div class="grid-3">
+            <label class="field">
+              <span>Engine</span>
+              <select id="vbEngine">
+                <option value="kokoro" selected>kokoro</option>
+                <option value="qwen">qwen</option><option value="qwen_custom_voice">qwen_custom_voice</option>
+                <option value="chatterbox">chatterbox</option><option value="chatterbox_turbo">chatterbox_turbo</option>
+                <option value="luxtts">luxtts</option><option value="tada">tada</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Giọng</span>
+              <select id="vbVoice"><option value="">— chọn engine —</option></select>
+            </label>
+            <label class="field">
+              <span>Ngôn ngữ</span>
+              <select id="vbLang">
+                <option value="en" selected>English</option>
+                <option value="zh">中文</option><option value="ja">日本語</option><option value="ko">한국어</option>
+                <option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option>
+                <option value="it">Italiano</option><option value="pt">Português</option><option value="ru">Русский</option>
+                <option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="nl">Nederlands</option>
+                <option value="pl">Polski</option><option value="tr">Türkçe</option>
+              </select>
+            </label>
+          </div>
+          <label class="field vb-optprofile">
+            <span>Hoặc dùng profile có sẵn (tuỳ chọn — sẽ ghi đè engine + giọng ở trên)</span>
+            <select id="vbProfile"><option value="">— dùng engine + giọng ở trên —</option></select>
+          </label>
+          <div class="actions inline">
+            <button class="btn ghost" id="vbRefresh">↻ Tải lại giọng</button>
+            <button class="btn ghost" id="vbRandom">🎲 Random giọng theo ngữ cảnh</button>
+            <button class="btn primary" id="vbGenerate">🎙️ Tạo giọng đọc</button>
+            <span id="vbProg" class="muted"></span>
+          </div>
+          <audio id="vbPlayer" controls hidden></audio>
+          <div class="actions inline" id="vbSaveRow" hidden>
+            <button class="btn" id="vbSave">💾 Lưu file audio</button>
+            <span id="vbInfo" class="muted"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="panel" data-panel="3">
+        <h1>Bước 3 — Prompt ảnh</h1>
+        <p class="muted" id="distInfo">Mỗi prompt tương ứng 1 ảnh. Có thể sửa nội dung từng prompt.</p>
+        <div id="promptList" class="prompt-list"></div>
+        <div class="actions">
+          <button class="btn ghost" data-goto="2">← Quay lại</button>
+          <button class="btn ghost" id="regenPrompts">↻ Tạo lại</button>
+          <button class="btn primary" id="goGenerate">Tạo ảnh hàng loạt →</button>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="panel" data-panel="4">
+        <h1>Bước 4 — Tạo ảnh trong Google Flow</h1>
+        <p class="muted">Dán từng prompt vào Flow, tạo &amp; tải ảnh về. Bấm <b>Copy &amp; tiếp theo</b> để chạy lần lượt; đánh dấu ✓ để theo dõi tiến độ.</p>
+
+        <div class="flow-bar">
+          <button class="btn primary" id="openFlow">🌐 Mở Google Flow</button>
+          <button class="btn ghost" id="openGemini">Mở Gemini</button>
+          <button class="btn ghost" id="openWhisk">Mở Whisk</button>
+          <span class="spacer"></span>
+          <button class="btn ghost" id="savePrompts">💾 Lưu prompt + kịch bản</button>
+          <div class="progress-wrap" style="flex:0 0 220px">
+            <div class="progress"><div class="progress-fill" id="progFill"></div></div>
+            <span id="progText">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="auto-box">
+          <div class="vb-head">
+            <h3>🤖 Tự động tạo ảnh (Chrome + Flow)</h3>
+            <span id="flowConn" class="vb-status">● Chưa mở Chrome</span>
+          </div>
+          <p class="muted" style="font-size:12px;margin:2px 0 10px">
+            Chỉ cần bấm <b>🚀 Tự động tạo tất cả</b>: tool tự mở Chrome (giữ đăng nhập Gemini Pro), tạo dự án, tắt Tác nhân,
+            chạy <b>đa luồng</b> nhập prompt → tạo ảnh → đồng bộ nhân vật bằng ảnh #1 → tự tải về <code>001_…</code>.
+          </p>
+
+          <div class="actions inline" style="flex-wrap:wrap;gap:12px">
+            <label class="field" style="margin:0;flex:0 0 180px">
+              <span>Trang tạo ảnh</span>
+              <select id="flowTarget">
+                <option value="flow" selected>Flow (Nano Banana)</option>
+                <option value="whisk">Whisk (đồng bộ mạnh)</option>
+                <option value="imagefx">ImageFX (ảnh tĩnh)</option>
+              </select>
+            </label>
+            <label class="field" style="margin:0;flex:0 0 150px">
+              <span>Cửa sổ Chrome</span>
+              <select id="flowWindow">
+                <option value="normal" selected>Bình thường</option>
+                <option value="small">Thu nhỏ</option>
+                <option value="hidden">Ẩn (ngoài màn hình)</option>
+              </select>
+            </label>
+            <label class="field" style="margin:0;flex:0 0 130px">
+              <span>Số luồng (1–4)</span>
+              <input id="flowConcurrency" type="number" min="1" max="4" value="1" />
+            </label>
+            <label class="field" style="margin:0;flex:0 0 150px">
+              <span>Thư mục lưu</span>
+              <button class="btn ghost" id="flowPickDir" style="padding:9px 12px">📁 Chọn…</button>
+            </label>
+          </div>
+
+          <div class="actions inline" style="flex-wrap:wrap;gap:18px;margin-top:10px">
+            <label class="check"><input type="checkbox" id="autoConsistency" /> <span>Đồng bộ nhân vật/bối cảnh (ảnh #1) <small class="muted">— bật có thể làm ảnh giống nhau</small></span></label>
+            <label class="check"><input type="checkbox" id="autoRetry" checked /> <span>Tự thử lại ảnh lỗi <small class="muted">— tắt = mỗi câu lệnh gửi đúng 1 lần</small></span></label>
+            <label class="check"><input type="checkbox" id="autoThumb" checked /> <span>Tạo kèm ảnh thumbnail (3 mẫu, tạo ở cuối → tách ra <code>_thumbnail/</code>)</span></label>
+            <label class="check"><input type="checkbox" id="autoSeo" checked /> <span>Tự sinh SEO YouTube + xuất nội dung ra <code>.txt</code> (gói upload sẵn)</span></label>
+            <label class="field" style="margin:0;flex:0 0 260px">
+              <span>Cách tải ảnh về</span>
+              <select id="autoDownloadMode">
+                <option value="zip" selected>Tải cả dự án (.zip) + giải nén ✅</option>
+                <option value="image">Tải từng ảnh (cần nút Download)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="actions inline" style="margin-top:12px">
+            <button class="btn primary" id="flowAutoRun" style="font-size:15px;padding:13px 24px">🚀 Tự động tạo tất cả</button>
+            <button class="btn danger" id="flowStopBtn" disabled>■ Dừng</button>
+            <div class="progress-wrap" style="flex:1">
+              <div class="progress"><div class="progress-fill" id="autoProgFill"></div></div>
+              <span id="autoProgText">0 / 0</span>
+            </div>
+          </div>
+
+          <details style="margin-top:10px">
+            <summary class="muted" style="cursor:pointer;font-size:12px">⚙️ Nâng cao (mở Chrome thủ công / kiểm tra / dò DOM)</summary>
+            <div class="actions inline" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+              <button class="btn ghost" id="flowLaunch">🌐 Mở Chrome &amp; đăng nhập</button>
+              <button class="btn ghost" id="flowCheck">Kiểm tra sẵn sàng</button>
+              <button class="btn ghost" id="flowProbe">Dò DOM (chỉnh selector)</button>
+            </div>
+          </details>
+
+          <div id="autoDir" class="muted" style="font-size:12px;margin-top:8px"></div>
+          <div id="autoLog" class="auto-log"></div>
+        </div>
+
+        <div class="thumb-box">
+          <div class="vb-head">
+            <h3>🖼️ Thumbnail (3 mẫu từ skill)</h3>
+            <button class="btn tiny" id="genThumbs">Sinh prompt thumbnail</button>
+          </div>
+          <div id="thumbList" class="muted" style="font-size:13px">Bấm để tạo 3 mẫu thumbnail (mỗi mẫu có bản có chữ / không chữ) từ tiêu đề + kịch bản.</div>
+        </div>
+
+        <div class="thumb-box">
+          <div class="vb-head">
+            <h3>📈 SEO YouTube (US English)</h3>
+            <button class="btn tiny" id="genSeo">Sinh SEO</button>
+          </div>
+          <div id="seoBox" class="muted" style="font-size:13px">Bấm để tạo tiêu đề, mô tả (kèm chapters), tags, hashtags, pinned comment — tối ưu khán giả Mỹ.</div>
+        </div>
+
+        <!-- focus stepper -->
+        <div class="focus-card" id="focusCard"></div>
+
+        <div class="actions">
+          <button class="btn primary" id="goVideo">Ghép video (ảnh + giọng đọc) →</button>
+        </div>
+
+        <h3 class="list-h">Tất cả prompt</h3>
+        <div id="flowList" class="prompt-list"></div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="panel" data-panel="5">
+        <h1>Bước 5 — Ghép video (ảnh khớp giọng đọc)</h1>
+        <p class="muted">Tool đọc TTS từng đoạn lời ứng với từng ảnh → độ dài mỗi ảnh = độ dài đoạn đọc của nó → khớp tuyệt đối. Cần ảnh đã tải từ Flow.</p>
+
+        <div class="flow-bar">
+          <button class="btn" id="chooseImgFolder">📁 Chọn thư mục ảnh</button>
+          <span id="imgFolderInfo" class="muted">(chưa chọn)</span>
+          <label class="muted" style="display:flex;align-items:center;gap:6px">Sắp xếp:
+            <select id="imgSort" style="padding:6px 8px">
+              <option value="auto" selected>Tự động khớp nội dung (tên ảnh ↔ cảnh)</option>
+              <option value="birthtime">Ngày tải</option>
+              <option value="mtime">Ngày sửa</option>
+              <option value="name">Tên file</option>
+            </select>
+          </label>
+          <span class="spacer"></span>
+          <span id="vidVoiceInfo" class="muted"></span>
+        </div>
+        <div class="muted" style="font-size:12px;margin:-4px 0 8px">💡 Flow đặt tên ảnh lộn xộn. Nếu thứ tự sai, đổi cách sắp xếp hoặc dùng nút ↑/↓ trên từng ảnh để căn khớp với đoạn lời.</div>
+
+        <div id="pairWarn" class="warn" hidden></div>
+        <div id="pairGrid" class="pair-grid"></div>
+
+        <div class="gen-bar">
+          <div class="actions inline">
+            <button class="btn primary" id="makeVideo">🎬 Tạo video</button>
+            <label class="check" style="margin:0"><input type="checkbox" id="burnSub" /> <span>Ghim phụ đề vào video (hardsub)</span></label>
+            <span id="vidStage" class="muted"></span>
+          </div>
+          <div class="muted" style="font-size:12px">Luôn xuất kèm file <code>.srt</code> (upload YouTube để bật CC / tự dịch).</div>
+          <div class="progress-wrap">
+            <div class="progress"><div class="progress-fill" id="vidFill"></div></div>
+            <span id="vidPct">0%</span>
+          </div>
+          <div class="folder-row">
+            <span class="muted">Video:</span>
+            <code id="vidOut">(chưa tạo)</code>
+            <button class="btn tiny" id="vidOpen" hidden>Mở thư mục</button>
+          </div>
+          <video id="vidPlayer" controls hidden style="width:100%;border-radius:10px;margin-top:8px"></video>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal">
+      <h2>Cài đặt API</h2>
+      <label class="field">
+        <span>Gemini API Key</span>
+        <input id="apiKey" type="password" placeholder="AIza..." />
+        <small class="muted">Lấy tại aistudio.google.com → Get API key. Key lưu cục bộ trên máy bạn.</small>
+      </label>
+      <div class="grid-2">
+        <label class="field">
+          <span>Model text (script + prompt)</span>
+          <input id="textModel" placeholder="gemini-2.5-flash" />
+        </label>
+        <label class="field">
+          <span>Model ảnh (Nano Banana)</span>
+          <input id="imageModel" placeholder="gemini-2.5-flash-image" />
+        </label>
+      </div>
+      <label class="field">
+        <span>Số ảnh tạo song song (concurrency)</span>
+        <input id="concurrency" type="number" min="1" max="8" value="3" />
+      </label>
+      <label class="field">
+        <span>VoiceBox API URL</span>
+        <input id="vbUrl" placeholder="http://127.0.0.1:17493" />
+      </label>
+      <div class="model-hints muted">
+        <div>💡 Nano Banana: <code>gemini-2.5-flash-image</code> · Nano Banana Pro: <code>gemini-3-pro-image-preview</code></div>
+      </div>
+
+      <div class="gpu-box">
+        <div class="vb-head">
+          <span>⚡ GPU cho VoiceBox (CUDA)</span>
+          <span class="vb-status" id="cudaStatus">● …</span>
+        </div>
+        <div class="progress-wrap" id="cudaProgWrap" hidden>
+          <div class="progress"><div class="progress-fill" id="cudaFill"></div></div>
+          <span id="cudaProgText" class="muted">0%</span>
+        </div>
+        <div class="actions inline">
+          <button class="btn tiny" id="cudaEnable">Tải &amp; bật GPU</button>
+          <button class="btn tiny ghost" id="cudaDisable">Tắt GPU</button>
+          <span id="cudaNote" class="muted"></span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="testKey">Kiểm tra key</button>
+        <span id="testResult" class="muted"></span>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="closeSettings">Đóng</button>
+        <button class="btn primary" id="saveSettings">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
